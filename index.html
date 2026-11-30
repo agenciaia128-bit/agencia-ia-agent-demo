@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agencia IA — Asistente web</title>
+  <style>
+    :root { --primary: #135bec; --surface: #ffffff; --background: #f3f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: var(--background); color: #172033; }
+    main { max-width: 760px; margin: 0 auto; padding: 70px 24px; }
+    h1 { font-size: clamp(32px, 7vw, 56px); margin-bottom: 16px; }
+    p { color: #566176; line-height: 1.7; }
+
+    #agencia-chat-button {
+      position: fixed; right: 24px; bottom: 24px; width: 58px; height: 58px;
+      border: none; border-radius: 50%; background: var(--primary); color: white;
+      font-size: 25px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 9999;
+    }
+    #agencia-chat {
+      display: none; position: fixed; right: 24px; bottom: 94px;
+      width: min(360px, calc(100vw - 48px)); height: 500px; background: var(--surface);
+      border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.22); z-index: 9999;
+      overflow: hidden;
+    }
+    #agencia-chat header {
+      background: var(--primary); color: white; padding: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    #agencia-chat header button { border: none; background: transparent; color: white; font-size: 20px; cursor: pointer; }
+    #chat-messages { height: 330px; overflow-y: auto; padding: 16px; background: #f5f7fb; }
+    .chat-message { max-width: 82%; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.45; font-size: 14px; }
+    .chat-message.bot { background: white; }
+    .chat-message.user { background: var(--primary); color: white; margin-left: auto; }
+    #chat-form { display: flex; gap: 8px; padding: 12px; }
+    #chat-input { flex: 1; min-width: 0; border: 1px solid #ccd3df; border-radius: 8px; padding: 10px; }
+    #chat-form button { border: none; border-radius: 8px; background: var(--primary); color: white; padding: 10px 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Agencia IA</h1>
+    <p>Agentes de inteligencia artificial, páginas web y automatización para mejorar la atención al cliente y optimizar procesos.</p>
+  </main>
+
+  <button id="agencia-chat-button" aria-label="Abrir chat">💬</button>
+  <section id="agencia-chat" aria-label="Chat de Agencia IA">
+    <header>
+      <strong>Agencia IA</strong>
+      <button id="chat-close" aria-label="Cerrar">×</button>
+    </header>
+    <div id="chat-messages" aria-live="polite"></div>
+    <form id="chat-form">
+      <input id="chat-input" placeholder="Escribe tu consulta..." autocomplete="off" aria-label="Mensaje">
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <script>
+    const chat = document.getElementById("agencia-chat");
+    const button = document.getElementById("agencia-chat-button");
+    const messages = document.getElementById("chat-messages");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("chat-input");
+
+    function addMessage(text, type) {
+      const element = document.createElement("div");
+      element.className = `chat-message ${type}`;
+      element.textContent = text;
+      messages.appendChild(element);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function reply(message) {
+      const text = message.toLowerCase();
+      if (text.includes("precio") || text.includes("cuánto") || text.includes("presupuesto"))
+        return "Cada solución se adapta a tus necesidades. Escríbenos a agenciaia128@gmail.com con tus objetivos y te enviaremos una propuesta.";
+      if (text.includes("agente") || text.includes("chatbot") || text.includes("ia"))
+        return "Creamos agentes de IA para atención al cliente, captación de leads y automatización de tareas.";
+      if (text.includes("web") || text.includes("pagina") || text.includes("página"))
+        return "Diseñamos páginas web profesionales, rápidas y adaptadas a dispositivos móviles.";
+      if (text.includes("automat") || text.includes("trabajo") || text.includes("procesos"))
+        return "Creamos automatizaciones para conectar herramientas, gestionar solicitudes y reducir tareas repetitivas.";
+      if (text.includes("correo") || text.includes("contacto") || text.includes("email"))
+        return "Puedes contactar con nosotros en agenciaia128@gmail.com.";
+      if (text.includes("hola") || text.includes("buenas") || text.includes("buenos"))
+        return "Hola, soy el asistente de Agencia IA. ¿Qué necesitas mejorar en tu negocio?";
+      return "Puedo ayudarte con agentes de IA, páginas web y automatizaciones. Cuéntame qué proceso te gustaría mejorar.";
+    }
+
+    button.onclick = () => {
+      chat.style.display = "block";
+      button.style.display = "none";
+      if (!messages.children.length)
+        addMessage("Hola, soy el asistente virtual de Agencia IA. ¿Qué necesitas mejorar en tu negocio?", "bot");
+    };
+
+    document.getElementById("chat-close").onclick = () => {
+      chat.style.display = "none";
+      button.style.display = "block";
+    };
+
+    form.onsubmit = event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage(text, "user");
+      input.value = "";
+      setTimeout(() => addMessage(reply(text), "bot"), 300);
+    };
+  </script>
+</body>
+</html>
